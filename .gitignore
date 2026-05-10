@@ -1,0 +1,5 @@
+.env
+wiki/log.md
+__pycache__/
+*.pyc
+code/tests/__pycache__/
