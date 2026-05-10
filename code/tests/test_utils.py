@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from utils import strip_existing_header, insert_wikilinks
+from utils import strip_existing_header, insert_wikilinks, build_frontmatter, parse_frontmatter, extract_wikilinks
 
 def test_strip_source_type_lines():
     text = (
@@ -89,6 +89,55 @@ def test_insert_skip_blockquote():
     assert "[[护城河]]" in result, "Non-quote line should be linked"
     print("PASS test_insert_skip_blockquote")
 
+def test_build_frontmatter():
+    fm = build_frontmatter(
+        title="护城河",
+        type_="concept",
+        date="",
+        source="巴菲特信汇总/concepts/护城河.md",
+        tags=["护城河", "竞争优势"],
+        related=["盖可保险", "可口可乐"],
+        created="2026-05-10",
+        updated="2026-05-10",
+    )
+    assert fm.startswith("---\n")
+    assert fm.endswith("---\n")
+    assert 'title: "护城河"' in fm
+    assert "type: concept" in fm
+    assert 'source: "巴菲特信汇总/concepts/护城河.md"' in fm
+    assert "tags: [护城河, 竞争优势]" in fm
+    assert 'related: ["盖可保险", "可口可乐"]' in fm
+    print("PASS test_build_frontmatter")
+
+def test_parse_frontmatter():
+    text = (
+        '---\n'
+        'title: "护城河"\n'
+        'type: concept\n'
+        'date: ""\n'
+        '---\n'
+        '\n# 正文\n'
+    )
+    fm, body = parse_frontmatter(text)
+    assert fm["title"] == "护城河"
+    assert fm["type"] == "concept"
+    assert fm["date"] == ""
+    assert "# 正文" in body
+    print("PASS test_parse_frontmatter")
+
+def test_parse_no_frontmatter():
+    text = "# 正文\n\n内容"
+    fm, body = parse_frontmatter(text)
+    assert fm == {}
+    assert body == text
+    print("PASS test_parse_no_frontmatter")
+
+def test_extract_wikilinks():
+    text = "提到 [[护城河]] 和 [[盖可保险]]，还有 [[护城河]] 重复。"
+    links = extract_wikilinks(text)
+    assert links == ["护城河", "盖可保险"], f"got {links}"
+    print("PASS test_extract_wikilinks")
+
 if __name__ == "__main__":
     test_strip_source_type_lines()
     test_strip_handles_no_header()
@@ -100,4 +149,8 @@ if __name__ == "__main__":
     test_insert_longest_first()
     test_insert_at_most_once_per_doc()
     test_insert_skip_blockquote()
+    test_build_frontmatter()
+    test_parse_frontmatter()
+    test_parse_no_frontmatter()
+    test_extract_wikilinks()
     print("All utils tests passed.")
