@@ -155,7 +155,16 @@ def ingest_one(
         _append_log(ctx.log_file, "FAIL", file_label, 0, 0, f"api error: {e}")
         return "FAIL"
 
-    text = resp.content[0].text
+    text = ""
+    for block in resp.content:
+        if getattr(block, "type", None) == "text" or hasattr(block, "text"):
+            t = getattr(block, "text", None)
+            if t:
+                text = t
+                break
+    if not text:
+        _append_log(ctx.log_file, "FAIL", file_label, 0, 0, "no text block in response")
+        return "FAIL"
     tin = getattr(resp.usage, "input_tokens", 0)
     tout = getattr(resp.usage, "output_tokens", 0)
 
