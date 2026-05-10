@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from config import (
     ENTITY_NAMES, RAW_CONCEPTS, RAW_LETTERS,
     WIKI_INTERVIEWS, WIKI_LETTERS, WIKI_CONCEPTS,
+    WIKI_COMPANIES, WIKI_PEOPLE,
 )
 from utils import insert_wikilinks, parse_frontmatter
 from ingest import build_system_prompt, build_user_prompt, validate_response
@@ -47,7 +48,7 @@ def smoke_3_prompt_roundtrip():
 def smoke_4_existing_wiki_pages_valid():
     checked = 0
     issues = []
-    for d in [WIKI_CONCEPTS, WIKI_INTERVIEWS, WIKI_LETTERS]:
+    for d in [WIKI_CONCEPTS, WIKI_COMPANIES, WIKI_PEOPLE, WIKI_INTERVIEWS, WIKI_LETTERS]:
         if not d.exists():
             continue
         for p in d.rglob("*.md"):
