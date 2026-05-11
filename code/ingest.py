@@ -198,7 +198,7 @@ def _filename_year(name: str) -> str:
 
 def _build_anthropic_client(env: dict):
     from anthropic import Anthropic
-    kwargs = {"api_key": env.get("ANTHROPIC_API_KEY")}
+    kwargs = {"api_key": env.get("ANTHROPIC_API_KEY"), "timeout": 600.0}
     base = env.get("ANTHROPIC_BASE_URL")
     if base:
         kwargs["base_url"] = base
